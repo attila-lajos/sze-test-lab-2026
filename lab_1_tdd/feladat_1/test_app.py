@@ -29,6 +29,6 @@ def test_post_todos(client):
     assert response.status_code == 201
     assert response.is_json
     data = response.json
-    assert data['task'] == "Finish the project"
-    assert data["done"] == False
-    assert "id" in data
+    assert data[-1]['task'] == "Finish the project"
+    assert data[-1]["done"] == False
+    assert "id" in data[-1]
