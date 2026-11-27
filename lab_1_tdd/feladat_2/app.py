@@ -1,5 +1,5 @@
 import sqlite3
-from flask import Flask, jsonify, request, g
+from flask import Flask, jsonify, request, g, abort
 
 app = Flask(__name__)
 DATABASE = 'todos.db'
@@ -38,3 +38,15 @@ def init_db():
 @app.route('/')
 def index():
     return "Welcome"
+
+@app.route('/todos')
+def get_todos_returns_seeded_item():
+    con = get_db()
+    try:
+        todos = con.execute(f'''
+            SELECT *
+            FROM todos
+            ORDER BY id ASC''').fetchall()
+    except Exception as ex:
+        abort(503, 'Could not connect to database')
+    return jsonify([dict(row) for row in todos])
