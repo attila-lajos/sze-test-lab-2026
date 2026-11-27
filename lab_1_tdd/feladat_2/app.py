@@ -41,9 +41,9 @@ def index():
 
 @app.route('/todos')
 def get_todos_returns_seeded_item():
-    con = get_db()
+    conn = get_db()
     try:
-        todos = con.execute(f'''
+        todos = conn.execute(f'''
             SELECT *
             FROM todos
             ORDER BY id ASC''').fetchall()
