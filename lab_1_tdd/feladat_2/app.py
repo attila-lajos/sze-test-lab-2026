@@ -39,7 +39,7 @@ def init_db():
 def index():
     return "Welcome"
 
-@app.route('/todos')
+@app.route('/todos', methods=['GET'])
 def get_todos_returns_seeded_item():
     conn = get_db()
     try:
@@ -50,3 +50,18 @@ def get_todos_returns_seeded_item():
     except Exception as ex:
         abort(503, 'Could not connect to database')
     return jsonify([dict(row) for row in todos])
+
+@app.route('/todos', methods=['POST'])
+def create_todo():
+    data = request.get_json()
+    conn = get_db()
+    cursor = conn.cursor()
+    try:
+        conn.execute(f'''
+            INSERT INTO todos (task, done)
+            VALUES (?, ?)''', (data['task'], 0))
+        conn.commit()
+    except Exception as ex:
+        abort(503, 'Could not connect to database')
+    inserted = {'id': cursor.lastrowid, 'task': data['task'], 'done': 0}
+    return jsonify(inserted), 201
