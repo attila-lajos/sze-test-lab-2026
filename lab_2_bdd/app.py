@@ -26,7 +26,7 @@ def get_todos():
         return jsonify(new_todo), 201
 
 @app.route('/todos/<int:todo_id>', methods=['GET'])
-def handle_single_todo(todo_id):
+def get_single_todo(todo_id):
     """
     Handles GET requests for a single to-do item by its ID.
     """
@@ -36,6 +36,22 @@ def handle_single_todo(todo_id):
     if todo:
         # If found, return the todo item with a 200 OK status
         return jsonify(todo), 200
+    else:
+        # If not found, return an error message with a 404 Not Found status
+        return jsonify({"error": f"Todo with id {todo_id} not found"}), 404
+
+@app.route('/todos/<int:todo_id>', methods=['DELETE'])
+def delete_single_todo(todo_id):
+    """
+    Handles DELETE requests for a single to-do item by its ID.
+    """
+    # Find the todo with the matching ID
+    todo = next((item for item in todos if item["id"] == todo_id), None)
+        
+    if todo:
+        # If found, delete the todo item and return a 204 No Content status
+        todos.remove(todo)
+        return '', 204
     else:
         # If not found, return an error message with a 404 Not Found status
         return jsonify({"error": f"Todo with id {todo_id} not found"}), 404
