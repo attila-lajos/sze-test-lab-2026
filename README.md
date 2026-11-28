@@ -1,3 +1,5 @@
+[![CI](https://github.com/attila-lajos/sze-test-lab-2026/actions/workflows/ci.yaml/badge.svg)](https://github.com/attila-lajos/sze-test-lab-2026/actions/workflows/ci.yaml)
+
 ## A projekt beállítás
 
 - Nyisd meg a Visual Studio Code alkalmazást
