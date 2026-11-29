@@ -1,172 +1,725 @@
 <!DOCTYPE html>
-<html lang="hu">
+<html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>To-Do Alkalmazás</title>
-    <style>
-        body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background-color: #f4f7f6;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            min-height: 100vh;
-            margin: 0;
-        }
-        .todo-container {
-            background: white;
-            padding: 30px;
-            border-radius: 12px;
-            box-shadow: 0 5px 15px rgba(0,0,0,0.08);
-            width: 100%;
-            max-width: 450px;
-        }
-        h1 {
-            margin-top: 0;
-            color: #333;
-            font-size: 24px;
-            text-align: center;
-        }
-        .input-group {
-            display: flex;
-            margin-bottom: 20px;
-        }
-        input[type="text"] {
-            flex: 1;
-            padding: 10px 15px;
-            border: 1px solid #ddd;
-            border-radius: 6px 0 0 6px;
-            font-size: 16px;
-            outline: none;
-        }
-        input[type="text"]:focus {
-            border-color: #007bff;
-        }
-        button {
-            padding: 10px 20px;
-            border: none;
-            background-color: #007bff;
-            color: white;
-            font-size: 16px;
-            border-radius: 0 6px 6px 0;
-            cursor: pointer;
-            transition: background 0.2s;
-        }
-        button:hover {
-            background-color: #0056b3;
-        }
-        ul {
-            list-style: none;
-            padding: 0;
-            margin: 0;
-        }
-        li {
-            padding: 12px 15px;
-            background: #f9f9f9;
-            margin-bottom: 8px;
-            border-radius: 6px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            border-left: 5px solid #007bff;
-            transition: all 0.2s;
-        }
-        li.done {
-            border-left-color: #28a745;
-            background: #f1f1f1;
-        }
-        li.done .task-text {
-            text-decoration: line-through;
-            color: #777;
-        }
-        .status-badge {
-            font-size: 12px;
-            padding: 3px 8px;
-            border-radius: 12px;
-            font-weight: bold;
-        }
-        .status-badge.pending { background: #ffeeba; color: #856404; }
-        .status-badge.completed { background: #d4edda; color: #155724; }
-    </style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Flask To-Do App</title>
+  <style>
+    :root {
+      --bg: #f3f5f9;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --primary: #4f46e5;
+      --primary-hover: #4338ca;
+      --danger: #ef4444;
+      --danger-hover: #dc2626;
+      --success: #10b981;
+      --warning: #f59e0b;
+      --shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.08), 0 8px 10px -6px rgba(15, 23, 42, 0.04);
+      --radius: 12px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      padding: 40px 16px;
+      line-height: 1.5;
+    }
+
+    .app-container {
+      width: 100%;
+      max-width: 600px;
+      background: var(--card);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      border: 1px solid var(--border);
+      overflow: hidden;
+    }
+
+    .app-header {
+      padding: 24px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .title-group h1 {
+      font-size: 1.4rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .title-group p {
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: #f1f5f9;
+      color: var(--muted);
+      border: 1px solid var(--border);
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--muted);
+    }
+
+    .status-badge.online {
+      background: #ecfdf5;
+      color: #065f46;
+      border-color: #a7f3d0;
+    }
+
+    .status-badge.online .status-dot {
+      background: var(--success);
+    }
+
+    .status-badge.offline {
+      background: #fef2f2;
+      color: #991b1b;
+      border-color: #fecaca;
+    }
+
+    .status-badge.offline .status-dot {
+      background: var(--danger);
+    }
+
+    .error-banner {
+      display: none;
+      background: #fef2f2;
+      color: #991b1b;
+      border-bottom: 1px solid #fecaca;
+      padding: 12px 24px;
+      font-size: 0.88rem;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .error-banner.visible {
+      display: flex;
+    }
+
+    .error-close {
+      background: none;
+      border: none;
+      color: #991b1b;
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 1rem;
+      line-height: 1;
+    }
+
+    .add-form {
+      padding: 20px 24px;
+      display: flex;
+      gap: 10px;
+      border-bottom: 1px solid var(--border);
+      background: #fafbfd;
+    }
+
+    .add-input {
+      flex: 1;
+      padding: 10px 14px;
+      font-size: 0.95rem;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      outline: none;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+
+    .add-input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.12);
+    }
+
+    .btn {
+      padding: 10px 16px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background-color 0.15s, opacity 0.15s, transform 0.05s;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--primary-hover);
+    }
+
+    .btn-sm {
+      padding: 6px 10px;
+      font-size: 0.8rem;
+      border-radius: 6px;
+    }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--muted);
+      border: 1px solid var(--border);
+    }
+
+    .btn-ghost:hover:not(:disabled) {
+      background: #f1f5f9;
+      color: var(--text);
+    }
+
+    .btn-danger-ghost {
+      background: transparent;
+      color: var(--danger);
+      border: 1px solid #fecaca;
+    }
+
+    .btn-danger-ghost:hover:not(:disabled) {
+      background: #fef2f2;
+      border-color: var(--danger);
+    }
+
+    .toolbar {
+      padding: 12px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.85rem;
+      color: var(--muted);
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .filters {
+      display: flex;
+      gap: 4px;
+      background: #f1f5f9;
+      padding: 3px;
+      border-radius: 8px;
+    }
+
+    .filter-btn {
+      border: none;
+      background: transparent;
+      padding: 5px 10px;
+      border-radius: 6px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--muted);
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .filter-btn.active {
+      background: #fff;
+      color: var(--text);
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
+    }
+
+    .todo-list {
+      list-style: none;
+      max-height: 480px;
+      overflow-y: auto;
+    }
+
+    .todo-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 14px 24px;
+      border-bottom: 1px solid var(--border);
+      transition: background-color 0.15s;
+    }
+
+    .todo-item:last-child {
+      border-bottom: none;
+    }
+
+    .todo-item:hover {
+      background-color: #f8fafc;
+    }
+
+    .todo-checkbox {
+      width: 19px;
+      height: 19px;
+      accent-color: var(--primary);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .todo-content {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .todo-id {
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--muted);
+      background: #f1f5f9;
+      padding: 2px 6px;
+      border-radius: 4px;
+      flex-shrink: 0;
+    }
+
+    .todo-text {
+      font-size: 0.95rem;
+      word-break: break-word;
+      transition: color 0.15s;
+    }
+
+    .todo-item.done .todo-text {
+      text-decoration: line-through;
+      color: var(--muted);
+    }
+
+    .edit-input {
+      flex: 1;
+      padding: 6px 10px;
+      font-size: 0.92rem;
+      border: 1px solid var(--primary);
+      border-radius: 6px;
+      outline: none;
+    }
+
+    .todo-actions {
+      display: flex;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .empty-state {
+      padding: 48px 24px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .app-footer {
+      padding: 12px 24px;
+      background: #fafbfd;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    @media (max-width: 480px) {
+      .add-form {
+        flex-direction: column;
+      }
+      .todo-item {
+        padding: 12px 16px;
+      }
+      .app-header, .toolbar, .app-footer {
+        padding-left: 16px;
+        padding-right: 16px;
+      }
+    }
+  </style>
 </head>
 <body>
+  <main class="app-container">
+    <header class="app-header">
+      <div class="title-group">
+        <h1>To-Do List</h1>
+        <p>Connected to <code>http://127.0.0.1:5000</code></p>
+      </div>
+      <div id="statusBadge" class="status-badge">
+        <span class="status-dot"></span>
+        <span id="statusText">Connecting...</span>
+      </div>
+    </header>
 
-<div class="todo-container">
-    <h1>Teendők Listája</h1>
-    
-    <!-- Új feladat hozzáadása -->
-    <form id="todo-form" class="input-group">
-        <input type="text" id="todo-input" placeholder="Új feladat hozzáadása..." required data-testid="todo-input">
-        <button type="submit" data-testid="todo-submit-btn" id="add-todo-btn">Hozzáadás</button>
+    <div id="errorBanner" class="error-banner" role="alert">
+      <span id="errorMessage"></span>
+      <button id="closeErrorBtn" class="error-close" aria-label="Dismiss error">&times;</button>
+    </div>
+
+    <form id="addForm" class="add-form">
+      <input
+        id="taskInput"
+        class="add-input"
+        type="text"
+        placeholder="What needs to be done?"
+        autocomplete="off"
+        required
+      />
+      <button id="addBtn" class="btn btn-primary" type="submit">Add Task</button>
     </form>
 
-    <!-- Feladatok listája -->
-    <ul id="todo-list" data-testid="todo-list">
-        <!-- A JavaScript ide fogja beszúrni az elemeket -->
-    </ul>
-</div>
+    <div class="toolbar">
+      <span id="statsText">0 tasks</span>
+      <div class="filters" role="tablist" aria-label="Filter tasks">
+        <button class="filter-btn active" data-filter="all" type="button">All</button>
+        <button class="filter-btn" data-filter="active" type="button">Active</button>
+        <button class="filter-btn" data-filter="completed" type="button">Completed</button>
+      </div>
+    </div>
 
-<script>
-    const API_URL = 'http://localhost:5000';
-    const todoForm = document.getElementById('todo-form');
-    const todoInput = document.getElementById('todo-input');
-    const todoList = document.getElementById('todo-list');
+    <ul id="todoList" class="todo-list"></ul>
 
-    // 1. Feladatok lekérése a Flask backendből
+    <footer class="app-footer">
+      <span>Flask REST API Client</span>
+      <button id="refreshBtn" class="btn btn-ghost btn-sm" type="button">Refresh</button>
+    </footer>
+  </main>
+
+  <script>
+    const API_BASE = "http://127.0.0.1:5000";
+
+    const state = {
+      todos: [],
+      filter: "all", // 'all' | 'active' | 'completed'
+      editingId: null,
+      loading: false
+    };
+
+    // DOM Elements
+    const statusBadge = document.getElementById("statusBadge");
+    const statusText = document.getElementById("statusText");
+    const errorBanner = document.getElementById("errorBanner");
+    const errorMessage = document.getElementById("errorMessage");
+    const closeErrorBtn = document.getElementById("closeErrorBtn");
+    const addForm = document.getElementById("addForm");
+    const taskInput = document.getElementById("taskInput");
+    const addBtn = document.getElementById("addBtn");
+    const statsText = document.getElementById("statsText");
+    const filterBtns = document.querySelectorAll(".filter-btn");
+    const todoList = document.getElementById("todoList");
+    const refreshBtn = document.getElementById("refreshBtn");
+
+    // Helpers
+    function setConnectionStatus(isOnline) {
+      statusBadge.classList.remove("online", "offline");
+      if (isOnline) {
+        statusBadge.classList.add("online");
+        statusText.textContent = "API Online";
+      } else {
+        statusBadge.classList.add("offline");
+        statusText.textContent = "API Offline";
+      }
+    }
+
+    function showError(msg) {
+      errorMessage.textContent = msg;
+      errorBanner.classList.add("visible");
+    }
+
+    function hideError() {
+      errorBanner.classList.remove("visible");
+    }
+
+    async function apiRequest(endpoint, options = {}) {
+      const config = {
+        headers: {
+          "Content-Type": "application/json",
+          ...(options.headers || {})
+        },
+        ...options
+      };
+
+      const response = await fetch(`${API_BASE}${endpoint}`, config);
+
+      if (!response.ok) {
+        let detail = `HTTP ${response.status}`;
+        try {
+          const errData = await response.json();
+          if (errData && errData.error) detail = errData.error;
+        } catch (_) {
+          // Ignore JSON parse errors on error responses
+        }
+        throw new Error(detail);
+      }
+
+      // Handle 204 No Content (DELETE)
+      if (response.status === 204) {
+        return null;
+      }
+
+      return response.json();
+    }
+
+    // API Operations
     async function fetchTodos() {
-        try {
-            const response = await fetch(API_URL);
-            const todos = await response.json();
-            renderTodos(todos);
-        } catch (error) {
-            console.error('Hiba a feladatok lekérésekor:', error);
-        }
+      try {
+        refreshBtn.disabled = true;
+        const data = await apiRequest("/todos", { method: "GET" });
+        state.todos = Array.isArray(data) ? data : [];
+        setConnectionStatus(true);
+        hideError();
+        render();
+      } catch (err) {
+        setConnectionStatus(false);
+        showError(`Could not connect to Flask backend (${err.message}). Make sure it is running on ${API_BASE}.`);
+        render();
+      } finally {
+        refreshBtn.disabled = false;
+      }
     }
 
-    // 2. Feladatok kirajzolása a felületre
-    function renderTodos(todos) {
-        todoList.innerHTML = '';
-        todos.forEach(todo => {
-            const li = document.createElement('li');
-            li.setAttribute('data-testid', `todo-item-${todo.id}`);
-            if (todo.done) li.classList.add('done');
-
-            li.innerHTML = `
-                <span class="task-text">${todo.task}</span>
-                <span class="status-badge ${todo.done ? 'completed' : 'pending'}">
-                    ${todo.done ? 'Kész' : 'Folyamatban'}
-                </span>
-            `;
-            todoList.appendChild(li);
+    async function createTodo(taskText) {
+      try {
+        addBtn.disabled = true;
+        const newTodo = await apiRequest("/todos", {
+          method: "POST",
+          body: JSON.stringify({ task: taskText })
         });
+        state.todos.push(newTodo);
+        setConnectionStatus(true);
+        hideError();
+        taskInput.value = "";
+        render();
+      } catch (err) {
+        showError(`Failed to add task: ${err.message}`);
+      } finally {
+        addBtn.disabled = false;
+        taskInput.focus();
+      }
     }
 
-    // 3. Új feladat küldése (POST)
-    todoForm.addEventListener('submit', async (e) => {
-        e.preventDefault();
-        const taskText = todoInput.value.trim();
-        if (!taskText) return;
+    async function updateTodo(id, payload) {
+      try {
+        const updated = await apiRequest(`/todos/${id}`, {
+          method: "PUT",
+          body: JSON.stringify(payload)
+        });
+        state.todos = state.todos.map((item) => (item.id === id ? updated : item));
+        state.editingId = null;
+        setConnectionStatus(true);
+        hideError();
+        render();
+      } catch (err) {
+        showError(`Failed to update task #${id}: ${err.message}`);
+      }
+    }
 
-        try {
-            const response = await fetch(API_URL, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ task: taskText })
-            });
-
-            if (response.ok) {
-                todoInput.value = '';
-                fetchTodos(); // Lista frissítése
-            }
-        } catch (error) {
-            console.error('Hiba a hozzáadás során:', error);
+    async function deleteTodo(id) {
+      try {
+        await apiRequest(`/todos/${id}`, { method: "DELETE" });
+        state.todos = state.todos.filter((item) => item.id !== id);
+        if (state.editingId === id) {
+          state.editingId = null;
         }
+        setConnectionStatus(true);
+        hideError();
+        render();
+      } catch (err) {
+        showError(`Failed to delete task #${id}: ${err.message}`);
+      }
+    }
+
+    // Rendering
+    function getFilteredTodos() {
+      if (state.filter === "active") {
+        return state.todos.filter((t) => !t.done);
+      }
+      if (state.filter === "completed") {
+        return state.todos.filter((t) => t.done);
+      }
+      return state.todos;
+    }
+
+    function updateStats() {
+      const total = state.todos.length;
+      const doneCount = state.todos.filter((t) => t.done).length;
+      const activeCount = total - doneCount;
+      statsText.textContent = `${total} total · ${activeCount} active · ${doneCount} done`;
+    }
+
+    function render() {
+      updateStats();
+      const filtered = getFilteredTodos();
+      todoList.innerHTML = "";
+
+      if (filtered.length === 0) {
+        const empty = document.createElement("li");
+        empty.className = "empty-state";
+        empty.textContent =
+          state.todos.length === 0
+            ? "No tasks yet. Add one above!"
+            : `No ${state.filter} tasks.`;
+        todoList.appendChild(empty);
+        return;
+      }
+
+      filtered.forEach((todo) => {
+        const li = document.createElement("li");
+        li.className = `todo-item${todo.done ? " done" : ""}`;
+
+        // Checkbox
+        const checkbox = document.createElement("input");
+        checkbox.type = "checkbox";
+        checkbox.className = "todo-checkbox";
+        checkbox.checked = Boolean(todo.done);
+        checkbox.setAttribute("aria-label", `Mark "${todo.task}" as ${todo.done ? "active" : "completed"}`);
+        checkbox.addEventListener("change", () => {
+          updateTodo(todo.id, { done: checkbox.checked });
+        });
+
+        // Content area
+        const content = document.createElement("div");
+        content.className = "todo-content";
+
+        const idBadge = document.createElement("span");
+        idBadge.className = "todo-id";
+        idBadge.textContent = `#${todo.id}`;
+        content.appendChild(idBadge);
+
+        const actions = document.createElement("div");
+        actions.className = "todo-actions";
+
+        if (state.editingId === todo.id) {
+          const editInput = document.createElement("input");
+          editInput.type = "text";
+          editInput.className = "edit-input";
+          editInput.value = todo.task;
+
+          const saveEdit = () => {
+            const trimmed = editInput.value.trim();
+            if (!trimmed) {
+              showError("Task cannot be empty.");
+              editInput.focus();
+              return;
+            }
+            if (trimmed === todo.task) {
+              state.editingId = null;
+              render();
+              return;
+            }
+            updateTodo(todo.id, { task: trimmed });
+          };
+
+          editInput.addEventListener("keydown", (e) => {
+            if (e.key === "Enter") saveEdit();
+            if (e.key === "Escape") {
+              state.editingId = null;
+              render();
+            }
+          });
+
+          content.appendChild(editInput);
+
+          const saveBtn = document.createElement("button");
+          saveBtn.type = "button";
+          saveBtn.className = "btn btn-primary btn-sm";
+          saveBtn.textContent = "Save";
+          saveBtn.addEventListener("click", saveEdit);
+
+          const cancelBtn = document.createElement("button");
+          cancelBtn.type = "button";
+          cancelBtn.className = "btn btn-ghost btn-sm";
+          cancelBtn.textContent = "Cancel";
+          cancelBtn.addEventListener("click", () => {
+            state.editingId = null;
+            render();
+          });
+
+          actions.append(saveBtn, cancelBtn);
+
+          // Focus input after attaching to DOM
+          requestAnimationFrame(() => editInput.focus());
+        } else {
+          const textSpan = document.createElement("span");
+          textSpan.className = "todo-text";
+          textSpan.textContent = todo.task;
+          content.appendChild(textSpan);
+
+          const editBtn = document.createElement("button");
+          editBtn.type = "button";
+          editBtn.className = "btn btn-ghost btn-sm";
+          editBtn.textContent = "Edit";
+          editBtn.addEventListener("click", () => {
+            state.editingId = todo.id;
+            render();
+          });
+
+          const deleteBtn = document.createElement("button");
+          deleteBtn.type = "button";
+          deleteBtn.className = "btn btn-danger-ghost btn-sm";
+          deleteBtn.textContent = "Delete";
+          deleteBtn.addEventListener("click", () => deleteTodo(todo.id));
+
+          actions.append(editBtn, deleteBtn);
+        }
+
+        li.append(checkbox, content, actions);
+        todoList.appendChild(li);
+      });
+    }
+
+    // Event Listeners
+    addForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const task = taskInput.value.trim();
+      if (!task) {
+        showError("Please enter a task description.");
+        return;
+      }
+      createTodo(task);
     });
 
-    // Oldal betöltésekor indítás
-    fetchTodos();
-</script>
+    filterBtns.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        filterBtns.forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        state.filter = btn.dataset.filter;
+        render();
+      });
+    });
 
+    refreshBtn.addEventListener("click", fetchTodos);
+    closeErrorBtn.addEventListener("click", hideError);
+
+    // Initialize
+    fetchTodos();
+  </script>
 </body>
 </html>

@@ -1,5 +1,8 @@
-Flask
+flask
 pytest
 pytest_bdd
 locust
 gunicorn
+flask-cors
+selenium
+webdriver-manager
