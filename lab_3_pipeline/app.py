@@ -67,4 +67,4 @@ def _get_next_id():
     """
     if not todos:
         return 1
-    return max(item['id'] for item in todos)
+    return max(item['id'] for item in todos) + 1
